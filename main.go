@@ -12,21 +12,22 @@ type Transaction struct {
 	Category string  `json:"category"`
 }
 
-func pingHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Wallet Tracker is alive!")
+var transactions = []Transaction{
+	{ID: 1, Amount: 150.50, Category: "Продукты"},
+	{ID: 2, Amount: 500.00, Category: "Такси"},
 }
-func getTransactionHandler(w http.ResponseWriter, r *http.Request) {
-	tx := Transaction{ID: 1, Amount: 150.50, Category: "Продукты"}
+
+func getTransactionsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(tx)
+	json.NewEncoder(w).Encode(transactions)
+
 }
 
 func main() {
-	http.HandleFunc("/ping", pingHandler)
-	http.HandleFunc("/transaction", getTransactionHandler)
+	http.HandleFunc("/transactions", getTransactionsHandler)
+
 	fmt.Println("Сервер запущен на http://localhost:8080")
-	err := http.ListenAndServe(":8080", nil)
-	if err != nil {
+	if err := http.ListenAndServe(":8080", nil); err != nil {
 		fmt.Println("Ошибка запуска сервера:", err)
 	}
 }
